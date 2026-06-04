@@ -1,0 +1,2000 @@
+DemographicPanel.java:
+---------------------
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+
+public class DemographicPanel extends JPanel {
+
+private CardLayout layout;
+private JPanel mainPanel;
+
+private JTextField nameField;
+
+private JComboBox<String> gradeBox;
+private JComboBox<String> timezoneBox;
+private JComboBox<String> studyBox;
+
+private static final Color BG_COLOR =
+new Color(253, 249, 246);
+
+private static final Color TEXT_COLOR =
+new Color(90, 80, 85);
+
+private static final Color PINK_COLOR =
+new Color(243, 198, 198);
+
+public DemographicPanel(
+CardLayout layout,
+JPanel mainPanel) {
+
+this.layout = layout;
+this.mainPanel = mainPanel;
+
+setBackground(BG_COLOR);
+setLayout(new BoxLayout(this,
+BoxLayout.Y_AXIS));
+
+setBorder(new EmptyBorder(
+40,
+40,
+40,
+40));
+
+JLabel title =
+new JLabel("Student Information");
+
+title.setFont(
+new Font(
+"Segoe UI",
+Font.BOLD,
+24));
+
+title.setForeground(TEXT_COLOR);
+title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+add(title);
+
+add(Box.createVerticalStrut(30));
+
+/*
+* Name
+*/
+
+JLabel nameLabel =
+new JLabel("Name");
+
+nameLabel.setForeground(TEXT_COLOR);
+
+add(nameLabel);
+
+add(Box.createVerticalStrut(5));
+
+nameField = new JTextField();
+
+nameField.setMaximumSize(
+new Dimension(400, 35));
+
+add(nameField);
+
+add(Box.createVerticalStrut(20));
+
+/*
+* Grade
+*/
+
+JLabel gradeLabel =
+new JLabel("Grade");
+
+add(gradeLabel);
+
+add(Box.createVerticalStrut(5));
+
+String[] grades = {
+"9th Grade",
+"10th Grade",
+"11th Grade",
+"12th Grade"
+};
+
+gradeBox =
+new JComboBox<>(grades);
+
+gradeBox.setMaximumSize(
+new Dimension(400, 35));
+
+add(gradeBox);
+
+add(Box.createVerticalStrut(20));
+
+/*
+* Timezone
+*/
+
+JLabel timezoneLabel =
+new JLabel("Timezone");
+
+add(timezoneLabel);
+
+add(Box.createVerticalStrut(5));
+
+String[] zones = {
+"EST",
+"CST",
+"MST",
+"PST"
+};
+
+timezoneBox =
+new JComboBox<>(zones);
+
+timezoneBox.setMaximumSize(
+new Dimension(400, 35));
+
+add(timezoneBox);
+
+add(Box.createVerticalStrut(20));
+
+/*
+* Study Preference
+*/
+
+JLabel studyLabel =
+new JLabel("Study Preference");
+
+add(studyLabel);
+
+add(Box.createVerticalStrut(5));
+
+String[] studyOptions = {
+"Quiet",
+"Lo-fi Music",
+"ASMR",
+"Nature Sounds"
+};
+
+studyBox =
+new JComboBox<>(studyOptions);
+
+studyBox.setMaximumSize(
+new Dimension(400, 35));
+
+add(studyBox);
+
+add(Box.createVerticalStrut(35));
+
+/*
+* Buttons
+*/
+
+JPanel buttonPanel =
+new JPanel();
+
+buttonPanel.setBackground(BG_COLOR);
+
+JButton backButton =
+new JButton("Back");
+
+JButton continueButton =
+new JButton("Continue");
+
+continueButton.setBackground(
+PINK_COLOR);
+
+continueButton.setForeground(
+TEXT_COLOR);
+
+buttonPanel.add(backButton);
+buttonPanel.add(continueButton);
+
+add(buttonPanel);
+
+/*
+* Back
+*/
+
+backButton.addActionListener(e -> {
+
+layout.show(mainPanel,
+"SignInPanel");
+});
+
+/*
+* Continue
+*/
+
+continueButton.addActionListener(e -> {
+
+String name =
+nameField.getText().trim();
+
+if (name.isEmpty()) {
+
+JOptionPane.showMessageDialog(
+DemographicPanel.this,
+"Please enter your name."
+);
+
+return;
+}
+
+if (Main.currentUser != null) {
+
+Main.currentUser
+.setTimezone(
+(String) timezoneBox
+.getSelectedItem());
+
+Main.currentUser
+.setStudyPreference(
+(String) studyBox
+.getSelectedItem());
+}
+
+JOptionPane.showMessageDialog(
+DemographicPanel.this,
+"Information Saved!"
+);
+
+layout.show(mainPanel,
+"InputPanel");
+});
+}
+
+/*
+* Auto-fill name when panel opens
+*/
+
+@Override
+public void setVisible(boolean visible) {
+
+super.setVisible(visible);
+
+if (visible
+&& Main.currentUser != null) {
+
+nameField.setText(
+Main.currentUser.getName());
+}
+}
+}
+
+FocusModePanel.java:
+-------------------
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class FocusModePanel extends JPanel {
+
+    private ArrayList<Task> taskList;
+
+    private ScheduleDisplayPanel displayScreen;
+
+    private JComboBox<Task> taskBox;
+
+    private JLabel timerLabel;
+    private JLabel pointsLabel;
+
+    private JButton startButton;
+    private JButton cancelButton;
+    private JButton backButton;
+
+    private Timer timer;
+
+    private int secondsRemaining;
+
+    private boolean timerRunning = false;
+
+    private Task currentTask;
+
+//The interface and degsin is done by AI
+    private static final Color BG_COLOR =
+            new Color(253, 249, 246);
+
+    private static final Color TEXT_COLOR =
+            new Color(90, 80, 85);
+
+    private static final Color PINK_COLOR =
+            new Color(243, 198, 198);
+
+    public FocusModePanel(
+            CardLayout layout,
+            JPanel mainPanel,
+            ArrayList<Task> taskList) {
+
+        this.taskList = taskList;
+
+        setBackground(BG_COLOR);
+
+        setLayout(
+                new BoxLayout(
+                        this,
+                        BoxLayout.Y_AXIS));
+
+        setBorder(
+                new EmptyBorder(
+                        30,
+                        40,
+                        30,
+                        40));
+
+        JLabel title =
+                new JLabel("Focus Mode");
+
+        title.setFont(
+                new Font(
+                        "Segoe UI",
+                        Font.BOLD,
+                        28));
+
+        title.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(title);
+
+        add(Box.createVerticalStrut(15));
+
+        pointsLabel =
+                new JLabel("Points: 0");
+
+        pointsLabel.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(pointsLabel);
+
+        add(Box.createVerticalStrut(20));
+
+        JLabel chooseLabel =
+                new JLabel("Choose a Task");
+
+        chooseLabel.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(chooseLabel);
+
+        add(Box.createVerticalStrut(10));
+
+        taskBox =
+                new JComboBox<>();
+
+        taskBox.setMaximumSize(
+                new Dimension(300, 35));
+
+        add(taskBox);
+
+        add(Box.createVerticalStrut(25));
+
+        timerLabel =
+                new JLabel("00:00");
+
+        timerLabel.setFont(
+                new Font(
+                        "Consolas",
+                        Font.BOLD,
+                        42));
+
+        timerLabel.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(timerLabel);
+
+        add(Box.createVerticalStrut(30));
+
+        startButton =
+                new JButton("Start");
+
+        cancelButton =
+                new JButton("Cancel");
+
+        backButton =
+                new JButton("Back");
+
+        startButton.setBackground(
+                PINK_COLOR);
+
+        cancelButton.setEnabled(false);
+
+        JPanel buttonPanel =
+                new JPanel();
+
+        buttonPanel.setBackground(
+                BG_COLOR);
+
+        buttonPanel.add(startButton);
+        buttonPanel.add(cancelButton);
+
+        add(buttonPanel);
+
+        add(Box.createVerticalStrut(10));
+
+        backButton.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(backButton);
+
+        /*
+         * Update timer display when task changes
+         */
+
+        taskBox.addActionListener(e -> {
+
+            if (!timerRunning) {
+
+                updatePreview();
+            }
+        });
+
+        /*
+         * Start button
+         */
+
+        startButton.addActionListener(e -> {
+
+            if (taskBox.getSelectedItem() == null) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Choose a task first."
+                );
+
+                return;
+            }
+
+            currentTask =
+                    (Task) taskBox.getSelectedItem();
+
+            startTimer();
+        });
+
+        /*
+         * Cancel button
+         */
+
+        cancelButton.addActionListener(e -> {
+
+            stopTimer();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Session cancelled."
+            );
+        });
+
+        /*
+         * Back button
+         */
+
+        backButton.addActionListener(e -> {
+
+            if (timerRunning) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Cancel timer first."
+                );
+
+                return;
+            }
+
+            layout.show(
+                    mainPanel,
+                    "ScheduleDisplayPanel");
+        });
+    }
+
+    /*
+     * Connect display screen
+     */
+
+    public void setDisplayScreen(
+            ScheduleDisplayPanel displayScreen) {
+
+        this.displayScreen = displayScreen;
+    }
+
+    /*
+     * Fill combo box
+     */
+
+    public void prepareTaskList() {
+
+        taskBox.removeAllItems();
+
+        for (Task task : taskList) {
+
+            taskBox.addItem(task);
+        }
+
+        updatePreview();
+        updatePoints();
+    }
+
+    /*
+     * Update points label
+     */
+
+    public void updatePoints() {
+
+        if (Main.currentUser != null) {
+
+            pointsLabel.setText(
+                    "Points: "
+                            + Main.currentUser.getPoints());
+        }
+    }
+
+    /*
+     * Show task time before timer starts
+     */
+
+    private void updatePreview() {
+
+        Task task =
+                (Task) taskBox.getSelectedItem();
+
+        if (task == null) {
+
+            timerLabel.setText("00:00");
+            return;
+        }
+
+        int totalMinutes =
+                task.getMinutes()
+                        + task.getBreakMinutes();
+
+        timerLabel.setText(
+                String.format(
+                        "%02d:00",
+                        totalMinutes));
+    }
+
+    /*
+     * Start timer
+     */
+
+    private void startTimer() {
+
+        int totalMinutes =
+                currentTask.getMinutes()
+                        + currentTask.getBreakMinutes();
+
+        secondsRemaining =
+                totalMinutes * 60;
+
+        timerRunning = true;
+
+        startButton.setEnabled(false);
+        cancelButton.setEnabled(true);
+        taskBox.setEnabled(false);
+
+        timer =
+                new Timer(1000, e -> {
+
+                    secondsRemaining--;
+
+                    int mins =
+                            secondsRemaining / 60;
+
+                    int secs =
+                            secondsRemaining % 60;
+
+                    timerLabel.setText(
+                            String.format(
+                                    "%02d:%02d",
+                                    mins,
+                                    secs));
+
+                    if (secondsRemaining <= 0) {
+
+                        timer.stop();
+
+                        completeTask();
+                    }
+                });
+
+        timer.start();
+    }
+
+    /*
+     * Cancel timer
+     */
+
+    private void stopTimer() {
+
+        if (timer != null) {
+
+            timer.stop();
+        }
+
+        timerRunning = false;
+
+        startButton.setEnabled(true);
+        cancelButton.setEnabled(false);
+        taskBox.setEnabled(true);
+
+        updatePreview();
+    }
+
+    /*
+     * Finish task
+     */
+
+    private void completeTask() {
+
+        timerRunning = false;
+
+        startButton.setEnabled(true);
+        cancelButton.setEnabled(false);
+        taskBox.setEnabled(true);
+
+        int earnedPoints =
+                currentTask.calculatePoints();
+
+        Main.currentUser.addPoints(
+                earnedPoints);
+
+        SaveManager.savePoints(
+                Main.currentUser.getEmail(),
+                Main.currentUser.getPoints());
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Task Complete!\n\n"
+                        + currentTask.getName()
+                        + "\n\n+"
+                        + earnedPoints
+                        + " points");
+
+        taskList.remove(currentTask);
+
+        prepareTaskList();
+
+        updatePoints();
+
+        if (displayScreen != null) {
+
+            displayScreen.refreshDisplay();
+        }
+    }
+}
+
+Main.java:
+---------
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class Main {
+
+    public static User currentUser;
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(new Runnable() {
+
+            @Override
+            public void run() {
+
+                JFrame frame = new JFrame("SciStudy Planner");
+
+                frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                frame.setSize(500, 600);
+                frame.setLocationRelativeTo(null);
+
+                CardLayout layout = new CardLayout();
+                JPanel mainPanel = new JPanel(layout);
+
+                ArrayList<Task> taskList = new ArrayList<>();
+
+                // Initialize standalone panels first
+                SignInPanel signInPanel =
+                        new SignInPanel(layout, mainPanel);
+
+                DemographicPanel demographicPanel =
+                        new DemographicPanel(layout, mainPanel);
+
+                ScheduleInputPanel inputPanel =
+                        new ScheduleInputPanel(
+                                layout,
+                                mainPanel,
+                                taskList
+                        );
+
+                FocusModePanel focusPanel =
+                        new FocusModePanel(
+                                layout,
+                                mainPanel,
+                                taskList
+                        );
+
+                RewardsPanel rewardsScreen =
+                        new RewardsPanel(
+                                layout,
+                                mainPanel
+                        );
+                        
+                ScheduleProgressPanel progressPanel =
+                        new ScheduleProgressPanel(
+                                layout,
+                                mainPanel,
+                                taskList
+                        );
+
+                ScheduleDisplayPanel displayPanel =
+                        new ScheduleDisplayPanel(
+                                layout,
+                                mainPanel,
+                                taskList,
+                                inputPanel,
+                                focusPanel,
+                                rewardsScreen,
+                                progressPanel
+                        );
+
+                // Connects screens together
+                inputPanel.setDisplayScreen(displayPanel);
+                focusPanel.setDisplayScreen(displayPanel);
+
+                mainPanel.add(signInPanel, "SignInPanel");
+                mainPanel.add(demographicPanel, "DemographicPanel");
+                mainPanel.add(inputPanel, "InputPanel");
+                mainPanel.add(displayPanel, "ScheduleDisplayPanel");
+                mainPanel.add(focusPanel, "FocusModePanel");
+                mainPanel.add(rewardsScreen, "RewardsPanel");
+                mainPanel.add(progressPanel, "ScheduleProgressPanel");
+                
+                // Show first screen
+                layout.show(mainPanel, "SignInPanel");
+
+                frame.add(mainPanel);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
+
+RewardsPanel.java:
+-----------------
+// RewardsPanel.java
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.HashMap;
+
+public class RewardsPanel extends JPanel {
+
+    private CardLayout layout;
+    private JPanel mainPanel;
+
+    private JLabel pointsLabel;
+    private CatMascot mascot;
+
+    private HashMap<String, Integer> prices;
+    private HashMap<String, Boolean> owned;
+    private HashMap<String, Boolean> equipped;
+
+    private JButton glassesButton;
+    private JButton hatButton;
+    private JButton bowButton;
+
+    private String previousScreen = "InputPanel";
+
+    private static final Color BG_COLOR = new Color(253, 249, 246);
+    private static final Color TEXT_COLOR = new Color(90, 80, 85);
+    private static final Color PINK_COLOR = new Color(243, 198, 198);
+
+    public RewardsPanel(CardLayout layout, JPanel mainPanel) {
+        this.layout = layout;
+        this.mainPanel = mainPanel;
+
+        prices = new HashMap<>();
+        owned = new HashMap<>();
+        equipped = new HashMap<>();
+
+        prices.put("Glasses", 25);
+        prices.put("Hat", 50);
+        prices.put("Bowtie", 75);
+
+        owned.put("Glasses", false);
+        owned.put("Hat", false);
+        owned.put("Bowtie", false);
+
+        equipped.put("Glasses", false);
+        equipped.put("Hat", false);
+        equipped.put("Bowtie", false);
+
+        setBackground(BG_COLOR);
+        setLayout(new BorderLayout());
+
+        JLabel title = new JLabel("Rewards Shop", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        title.setForeground(TEXT_COLOR);
+        add(title, BorderLayout.NORTH);
+
+        JPanel centerPanel = new JPanel(new BorderLayout());
+        centerPanel.setBackground(BG_COLOR);
+
+        mascot = new CatMascot();
+        centerPanel.add(mascot, BorderLayout.CENTER);
+
+        JPanel controlsPanel = new JPanel();
+        controlsPanel.setBackground(BG_COLOR);
+        controlsPanel.setLayout(new BoxLayout(controlsPanel, BoxLayout.Y_AXIS));
+        controlsPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
+
+        pointsLabel = new JLabel("Points: 0");
+        pointsLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        pointsLabel.setForeground(TEXT_COLOR);
+        pointsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        controlsPanel.add(pointsLabel);
+        controlsPanel.add(Box.createVerticalStrut(20));
+
+        glassesButton = new JButton();
+        hatButton = new JButton();
+        bowButton = new JButton();
+
+        glassesButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        hatButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        bowButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        controlsPanel.add(glassesButton);
+        controlsPanel.add(Box.createVerticalStrut(10));
+        controlsPanel.add(hatButton);
+        controlsPanel.add(Box.createVerticalStrut(10));
+        controlsPanel.add(bowButton);
+
+        centerPanel.add(controlsPanel, BorderLayout.SOUTH);
+        add(centerPanel, BorderLayout.CENTER);
+
+        JButton backButton = new JButton("Back");
+        backButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        add(backButton, BorderLayout.SOUTH);
+
+        glassesButton.addActionListener(e -> handleItem("Glasses"));
+        hatButton.addActionListener(e -> handleItem("Hat"));
+        bowButton.addActionListener(e -> handleItem("Bowtie"));
+
+        backButton.addActionListener(e -> layout.show(mainPanel, previousScreen));
+    }
+
+    public void setPreviousScreen(String previousScreen) {
+        this.previousScreen = previousScreen;
+    }
+
+    public void updateDisplay() {
+        if (Main.currentUser == null) {
+            return;
+        }
+
+        pointsLabel.setText("Points: " + Main.currentUser.getPoints());
+
+        updateButton(glassesButton, "Glasses");
+        updateButton(hatButton, "Hat");
+        updateButton(bowButton, "Bowtie");
+
+        mascot.repaint();
+    }
+
+    private void updateButton(JButton button, String item) {
+        if (!owned.get(item)) {
+            button.setText("Buy " + item + " (" + prices.get(item) + " pts)");
+            button.setBackground(Color.WHITE);
+        } else if (equipped.get(item)) {
+            button.setText("Unequip " + item);
+            button.setBackground(PINK_COLOR);
+        } else {
+            button.setText("Equip " + item);
+            button.setBackground(Color.LIGHT_GRAY);
+        }
+    }
+
+    private void handleItem(String item) {
+        int points = Main.currentUser.getPoints();
+
+        if (!owned.get(item)) {
+            int price = prices.get(item);
+            if (points < price) {
+                JOptionPane.showMessageDialog(this, "Not enough points!");
+                return;
+            }
+
+            Main.currentUser.setPoints(points - price);
+            owned.put(item, true);
+
+            SaveManager.savePoints(Main.currentUser.getEmail(), Main.currentUser.getPoints());
+            JOptionPane.showMessageDialog(this, item + " purchased!");
+        } else {
+            equipped.put(item, !equipped.get(item));
+        }
+
+        updateDisplay();
+    }
+
+    private class CatMascot extends JComponent {
+        public CatMascot() {
+            setPreferredSize(new Dimension(200, 220));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int centerX = getWidth() / 2;
+            int centerY = getHeight() / 2 + 10;
+
+            g2.setColor(new Color(210, 200, 195)); 
+            int[] leftEarX = {centerX - 60, centerX - 55, centerX - 25};
+            int[] leftEarY = {centerY - 30, centerY - 75, centerY - 45};
+            g2.fillPolygon(leftEarX, leftEarY, 3);
+
+            int[] rightEarX = {centerX + 60, centerX + 55, centerX + 25};
+            int[] rightEarY = {centerY - 30, centerY - 75, centerY - 45};
+            g2.fillPolygon(rightEarX, rightEarY, 3);
+
+            g2.setColor(new Color(243, 198, 198));
+            int[] innerLeftX = {centerX - 53, centerX - 50, centerX - 30};
+            int[] innerLeftY = {centerY - 33, centerY - 67, centerY - 43};
+            g2.fillPolygon(innerLeftX, innerLeftY, 3);
+
+            int[] innerRightX = {centerX + 53, centerX + 50, centerX + 30};
+            int[] innerRightY = {centerY - 33, centerY - 67, centerY - 43};
+            g2.fillPolygon(innerRightX, innerRightY, 3);
+
+            g2.setColor(new Color(225, 218, 212));
+            g2.fillOval(centerX - 65, centerY - 50, 130, 100);
+
+            g2.setColor(new Color(90, 80, 85));
+            g2.fillOval(centerX - 35, centerY - 15, 12, 12);
+            g2.fillOval(centerX + 23, centerY - 15, 12, 12);
+
+            g2.setColor(Color.WHITE);
+            g2.fillOval(centerX - 32, centerY - 13, 4, 4);
+            g2.fillOval(centerX + 26, centerY - 13, 4, 4);
+
+            g2.setColor(new Color(243, 140, 140));
+            g2.fillOval(centerX - 4, centerY, 8, 6); 
+
+            g2.setColor(new Color(90, 80, 85));
+            g2.setStroke(new BasicStroke(2));
+            g2.drawArc(centerX - 10, centerY + 2, 10, 8, 180, 180); 
+            g2.drawArc(centerX, centerY + 2, 10, 8, 180, 180);  
+
+            if (equipped.get("Glasses")) {
+                g2.setColor(new Color(218, 44, 56)); 
+                g2.setStroke(new BasicStroke(4));
+                g2.drawOval(centerX - 45, centerY - 20, 30, 25); 
+                g2.drawOval(centerX + 15, centerY - 20, 30, 25); 
+                g2.drawLine(centerX - 15, centerY - 8, centerX + 15, centerY - 8); 
+            }
+
+            if (equipped.get("Hat")) {
+                g2.setColor(new Color(55, 60, 80)); 
+                g2.fillRect(centerX - 45, centerY - 82, 90, 35); 
+                g2.setColor(new Color(243, 198, 198)); 
+                g2.fillRect(centerX - 45, centerY - 52, 90, 6);
+                g2.setColor(new Color(55, 60, 80)); 
+                g2.fillRoundRect(centerX - 60, centerY - 48, 120, 8, 4, 4);
+ 
+             }
+
+            if (equipped.get("Bowtie")) {
+                g2.setColor(new Color(230, 110, 40)); 
+                int[] leftBowX = {centerX - 30, centerX - 5, centerX - 5, centerX - 30};
+                int[] leftBowY = {centerY + 43, centerY + 48, centerY + 58, centerY + 63};
+                g2.fillPolygon(leftBowX, leftBowY, 4);
+
+                int[] rightBowX = {centerX + 30, centerX + 5, centerX + 5, centerX + 30};
+                int[] rightBowY = {centerY + 43, centerY + 48, centerY + 58, centerY + 63};
+                g2.fillPolygon(rightBowX, rightBowY, 4);
+
+                g2.setColor(new Color(190, 80, 20)); 
+                g2.fillOval(centerX - 7, centerY + 47, 14, 12);
+            }
+        }
+    }
+}
+
+SaveManager.java:
+----------------
+import java.io.*;
+
+public class SaveManager {
+
+    /*
+     * Save points to a file
+     */
+
+    public static void savePoints(String email, int points) {
+
+        try {
+
+            PrintWriter writer =
+                    new PrintWriter(
+                            new FileWriter(
+                                    email + ".txt"));
+
+            writer.println(points);
+
+            writer.close();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+    }
+
+    /*
+     * Load points from file
+     */
+
+    public static int loadPoints(String email) {
+
+        try {
+
+            File file =
+                    new File(email + ".txt");
+
+            if (!file.exists()) {
+
+                return 0;
+            }
+
+            BufferedReader reader =
+                    new BufferedReader(
+                            new FileReader(file));
+
+            String line =
+                    reader.readLine();
+
+            reader.close();
+
+            if (line != null) {
+
+                return Integer.parseInt(line);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+}
+
+ScheduleDisplayPanel.java:
+-------------------------
+// ScheduleDisplayPanel.java
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class ScheduleDisplayPanel extends JPanel {
+
+    private ArrayList<Task> taskList;
+    private JPanel taskContainer;
+
+    private ScheduleInputPanel inputPanel;
+    private FocusModePanel focusPanel;
+    private RewardsPanel rewardsPanel; 
+    private ScheduleProgressPanel progressPanel;
+
+    private static final Color BG_COLOR = new Color(253, 249, 246);
+    private static final Color TEXT_COLOR = new Color(90, 80, 85);
+    private static final Color PINK_COLOR = new Color(243, 198, 198);
+
+    public ScheduleDisplayPanel(
+        CardLayout layout,
+        JPanel mainPanel,
+        ArrayList<Task> taskList,
+        ScheduleInputPanel inputPanel,
+        FocusModePanel focusPanel,
+        RewardsPanel rewardsPanel,
+        ScheduleProgressPanel progressPanel) { 
+
+        this.taskList = taskList;
+        this.inputPanel = inputPanel;
+        this.focusPanel = focusPanel;
+        this.rewardsPanel = rewardsPanel; 
+        this.progressPanel = progressPanel;
+
+        setLayout(new BorderLayout());
+        setBackground(BG_COLOR);
+        setBorder(new EmptyBorder(20, 20, 20, 20));
+
+        JLabel title = new JLabel("Your Study Schedule", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        title.setForeground(TEXT_COLOR);
+        add(title, BorderLayout.NORTH);
+
+        taskContainer = new JPanel();
+        taskContainer.setBackground(BG_COLOR);
+        taskContainer.setLayout(new BoxLayout(taskContainer, BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane = new JScrollPane(taskContainer);
+        add(scrollPane, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 5, 10, 0));        
+        buttonPanel.setBackground(BG_COLOR);
+
+        JButton backButton = new JButton("Back");
+        JButton clearButton = new JButton("Clear");
+        JButton focusButton = new JButton("Focus Mode");
+        JButton rewardsButton = new JButton("Rewards");
+        JButton progressButton = new JButton("Progress");
+
+        progressButton.setBackground(PINK_COLOR);
+        focusButton.setBackground(PINK_COLOR);
+        rewardsButton.setBackground(PINK_COLOR);
+
+        buttonPanel.add(backButton);
+        buttonPanel.add(clearButton);
+        buttonPanel.add(focusButton);
+        buttonPanel.add(rewardsButton);
+        buttonPanel.add(progressButton);
+        
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        backButton.addActionListener(e -> layout.show(mainPanel, "InputPanel"));
+
+        clearButton.addActionListener(e -> {
+            taskList.clear();
+            inputPanel.resetTaskCounter();
+            refreshDisplay();
+            JOptionPane.showMessageDialog(this, "Schedule Cleared.");
+        });
+
+        focusButton.addActionListener(e -> {
+            focusPanel.prepareTaskList();
+            layout.show(mainPanel, "FocusModePanel");
+        });
+
+        rewardsButton.addActionListener(e -> {
+            rewardsPanel.setPreviousScreen("ScheduleDisplayPanel");
+            rewardsPanel.updateDisplay();
+            layout.show(mainPanel, "RewardsPanel");
+        }); 
+        
+        progressButton.addActionListener(e -> {
+            progressPanel.refreshDisplay();
+            layout.show(mainPanel, "ScheduleProgressPanel");
+        });
+    }
+
+    public void refreshDisplay() {
+        taskContainer.removeAll();
+        taskList.sort((t1, t2) -> Integer.compare(t1.getScheduleScore(), t2.getScheduleScore()));
+
+        int totalMinutes = 0;
+        for(Task task : taskList) {
+            JPanel card = new JPanel(new BorderLayout());
+            card.setBackground(Color.WHITE);
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Color.LIGHT_GRAY),
+                    new EmptyBorder(10, 10, 10, 10)
+            ));
+
+            JLabel taskName = new JLabel(task.getName());
+            taskName.setFont(new Font("Segoe UI", Font.BOLD, 14));
+
+            String infoText = "Duration: " + task.getMinutes() + " mins | Difficulty: " 
+                              + task.getDifficulty() + "/5 | Priority: " + task.getPriority();
+            JLabel details = new JLabel(infoText);
+            JLabel breakLabel = new JLabel("+" + task.getBreakMinutes() + " min break");
+
+            JPanel centerPanel = new JPanel();
+            centerPanel.setBackground(Color.WHITE);
+            centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+            centerPanel.add(taskName);
+            centerPanel.add(details);
+
+            card.add(centerPanel, BorderLayout.CENTER);
+            card.add(breakLabel, BorderLayout.EAST);
+            taskContainer.add(card);
+            taskContainer.add(Box.createVerticalStrut(10));
+
+            totalMinutes += task.getMinutes() + task.getBreakMinutes();
+        }
+
+        JLabel summary = new JLabel("Total Study Time: " + totalMinutes + " minutes");
+        summary.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        summary.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        taskContainer.add(summary);
+        taskContainer.revalidate();
+        taskContainer.repaint();
+    }
+}
+
+ScheduleInputPanel.java:
+-----------------------
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class ScheduleInputPanel extends JPanel {
+
+    private ArrayList<Task> taskList;
+    private ScheduleDisplayPanel displayScreen;
+
+    private JTextField taskNameField;
+    private JTextField minutesField;
+
+    private JSlider difficultySlider;
+    private JSlider prioritySlider;
+
+    private JLabel taskCounter;
+
+    private static final Color BG_COLOR =
+            new Color(253, 249, 246);
+
+    private static final Color TEXT_COLOR =
+            new Color(90, 80, 85);
+
+    private static final Color PINK_COLOR =
+            new Color(243, 198, 198);
+
+    public ScheduleInputPanel(
+            CardLayout layout,
+            JPanel mainPanel,
+            ArrayList<Task> taskList) {
+
+        this.taskList = taskList;
+
+        setBackground(BG_COLOR);
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+        setBorder(new EmptyBorder(
+                30,
+                40,
+                30,
+                40));
+
+        JLabel title =
+                new JLabel("Build Your Schedule");
+
+        title.setFont(
+                new Font(
+                        "Segoe UI",
+                        Font.BOLD,
+                        24));
+
+        title.setForeground(TEXT_COLOR);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        add(title);
+
+        add(Box.createVerticalStrut(25));
+
+        // Task Name
+
+        add(new JLabel("Task Name"));
+
+        taskNameField = new JTextField();
+        taskNameField.setMaximumSize(
+                new Dimension(400, 35));
+
+        add(taskNameField);
+
+        add(Box.createVerticalStrut(15));
+
+        // Duration
+
+        add(new JLabel("Duration (Minutes)"));
+
+        minutesField = new JTextField();
+        minutesField.setMaximumSize(
+                new Dimension(400, 35));
+
+        add(minutesField);
+
+        add(Box.createVerticalStrut(15));
+
+        // Difficulty
+
+        add(new JLabel("Difficulty (1-5)"));
+
+        difficultySlider =
+                new JSlider(1, 5, 3);
+
+        difficultySlider.setPaintLabels(true);
+        difficultySlider.setPaintTicks(true);
+        difficultySlider.setMajorTickSpacing(1);
+
+        add(difficultySlider);
+
+        add(Box.createVerticalStrut(15));
+
+        // Priority
+
+        add(new JLabel("Priority (1 = Highest)"));
+
+        prioritySlider =
+                new JSlider(1, 3, 2);
+
+        prioritySlider.setPaintLabels(true);
+        prioritySlider.setPaintTicks(true);
+        prioritySlider.setMajorTickSpacing(1);
+
+        add(prioritySlider);
+
+        add(Box.createVerticalStrut(20));
+
+        taskCounter =
+                new JLabel("Tasks Added: 0");
+
+        taskCounter.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
+
+        add(taskCounter);
+
+        add(Box.createVerticalStrut(20));
+
+        // Buttons
+
+        JButton addButton =
+                new JButton("Add Task");
+
+        JButton generateButton =
+                new JButton("Generate Schedule");
+
+        JButton backButton =
+                new JButton("Back");
+
+        addButton.setBackground(PINK_COLOR);
+        generateButton.setBackground(PINK_COLOR);
+
+        addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        generateButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        add(addButton);
+
+        add(Box.createVerticalStrut(10));
+
+        add(generateButton);
+
+        add(Box.createVerticalStrut(10));
+
+        add(backButton);
+
+        // Add Task
+
+        addButton.addActionListener(e -> {
+
+            String taskName =
+                    taskNameField.getText().trim();
+
+            String minutesText =
+                    minutesField.getText().trim();
+
+            if(taskName.isEmpty()
+                    || minutesText.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Fill out all fields."
+                );
+
+                return;
+            }
+
+            try {
+
+              int minutes =
+        Integer.parseInt(minutesText);
+
+if (minutes <= 0) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Minutes must be greater than 0."
+    );
+
+    return;
+}
+
+Task task =
+        new Task(
+                taskName,
+                difficultySlider.getValue(),
+                minutes,
+                prioritySlider.getValue()
+        );
+                taskList.add(task);
+
+                taskCounter.setText(
+                        "Tasks Added: "
+                                + taskList.size());
+
+                taskNameField.setText("");
+                minutesField.setText("");
+
+            }
+
+            catch(NumberFormatException ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Enter a valid number."
+                );
+            }
+        });
+
+        // Generate Schedule
+
+        generateButton.addActionListener(e -> {
+
+            if(taskList.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Add at least one task."
+                );
+
+                return;
+            }
+
+            if(displayScreen != null) {
+
+                displayScreen.refreshDisplay();
+            }
+
+            layout.show(
+                    mainPanel,
+                    "ScheduleDisplayPanel"
+            );
+        });
+
+        // Back
+
+        backButton.addActionListener(e -> {
+
+            layout.show(
+                    mainPanel,
+                    "DemographicPanel"
+            );
+        });
+    }
+
+    public void setDisplayScreen(
+            ScheduleDisplayPanel displayScreen) {
+
+        this.displayScreen = displayScreen;
+    }
+
+    public void resetTaskCounter() {
+
+        taskCounter.setText(
+                "Tasks Added: "
+                        + taskList.size());
+    }
+}
+
+SignInPanel.java:
+----------------
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+
+public class SignInPanel extends JPanel {
+
+private static final Color BG_COLOR = new Color(253, 249, 246);
+private static final Color TEXT_COLOR = new Color(90, 80, 85);
+private static final Color PINK_COLOR = new Color(243, 198, 198);
+
+public SignInPanel(CardLayout layout, JPanel mainPanel) {
+
+setBackground(BG_COLOR);
+setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+setBorder(new EmptyBorder(50, 40, 50, 40));
+
+JLabel titleLabel = new JLabel("Welcome to SciStudy");
+titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 28));
+titleLabel.setForeground(TEXT_COLOR);
+titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+add(titleLabel);
+
+add(Box.createVerticalStrut(10));
+
+JLabel subtitleLabel =
+new JLabel("Sign in to create your study schedule");
+subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+add(subtitleLabel);
+
+add(Box.createVerticalStrut(40));
+
+JLabel nameLabel = new JLabel("Full Name");
+add(nameLabel);
+
+add(Box.createVerticalStrut(5));
+
+JTextField nameField = new JTextField();
+nameField.setMaximumSize(new Dimension(400, 40));
+add(nameField);
+
+add(Box.createVerticalStrut(20));
+
+JLabel emailLabel = new JLabel("Email");
+add(emailLabel);
+
+add(Box.createVerticalStrut(5));
+
+JTextField emailField = new JTextField();
+emailField.setMaximumSize(new Dimension(400, 40));
+add(emailField);
+
+add(Box.createVerticalStrut(20));
+
+JLabel passwordLabel = new JLabel("Password");
+add(passwordLabel);
+
+add(Box.createVerticalStrut(5));
+
+JPasswordField passwordField = new JPasswordField();
+passwordField.setMaximumSize(new Dimension(400, 40));
+add(passwordField);
+
+add(Box.createVerticalStrut(35));
+
+JButton signInButton = new JButton("Sign In");
+signInButton.setBackground(PINK_COLOR);
+signInButton.setForeground(TEXT_COLOR);
+signInButton.setMaximumSize(new Dimension(250, 45));
+signInButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+add(signInButton);
+
+add(Box.createVerticalStrut(15));
+
+JButton guestButton = new JButton("Continue as Guest");
+guestButton.setMaximumSize(new Dimension(250, 40));
+guestButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+add(guestButton);
+
+/*
+* Sign In Button
+*/
+
+signInButton.addActionListener(e -> {
+
+String name = nameField.getText().trim();
+String email = emailField.getText().trim();
+String password =
+new String(passwordField.getPassword());
+
+if (name.isEmpty()
+|| email.isEmpty()
+|| password.isEmpty()) {
+
+JOptionPane.showMessageDialog(
+SignInPanel.this,
+"Please fill out all fields!"
+);
+return;
+}
+
+// Create current user
+
+// Create current user
+
+Main.currentUser =
+new User(name, email);
+
+// Load saved points
+
+int savedPoints =
+SaveManager.loadPoints(email);
+
+Main.currentUser.setPoints(savedPoints);
+
+JOptionPane.showMessageDialog(
+SignInPanel.this,
+"Welcome " + name +
+"!\nLoaded Points: " +
+savedPoints
+); 
+
+layout.show(mainPanel,
+"DemographicPanel");
+});
+
+/*
+* Guest Button
+*/
+
+guestButton.addActionListener(e -> {
+
+Main.currentUser =
+new User("Guest", "guest");
+
+layout.show(mainPanel,
+"DemographicPanel");
+});
+}
+}
+
+Task.java:
+---------
+public class Task {
+
+private String name;
+private int difficulty;
+private int minutes;
+private int priority;
+
+public Task(String name, int difficulty, int minutes, int priority) {
+this.name = name;
+this.difficulty = difficulty;
+this.minutes = minutes;
+this.priority = priority;
+}
+
+// Getters
+
+public String getName() {
+return name;
+}
+
+public int getDifficulty() {
+return difficulty;
+}
+
+public int getMinutes() {
+return minutes;
+}
+
+public int getPriority() {
+return priority;
+}
+
+/*
+* Break Algorithm
+* Simple if statements
+*/
+
+public int getBreakMinutes() {
+
+if (minutes <= 30) {
+return 5;
+}
+
+if (minutes <= 60) {
+return 10;
+}
+
+if (minutes <= 90) {
+return 15;
+}
+
+return 20;
+}
+
+/*
+* Points earned after completing task
+*/
+
+public int calculatePoints() {
+
+int points = 0;
+
+points += difficulty * 10;
+points += (4 - priority) * 5;
+points += minutes / 5;
+
+return points;
+}
+
+/*
+* Used for sorting schedule
+*/
+
+public int getScheduleScore() {
+return (priority * 10) + difficulty;
+}
+
+@Override
+public String toString() {
+return name + " (" + minutes + " mins)";
+}
+}
+
+User.java:
+---------
+public class User {
+
+private String name;
+private String email;
+private String timezone;
+private String studyPreference;
+private int points;
+
+public User(String name, String email) {
+this.name = name;
+this.email = email;
+this.points = 0;
+this.timezone = "";
+this.studyPreference = "";
+}
+
+// Getters
+
+public String getName() {
+return name;
+}
+
+public String getEmail() {
+return email;
+}
+
+public String getTimezone() {
+return timezone;
+}
+
+public String getStudyPreference() {
+return studyPreference;
+}
+
+public int getPoints() {
+return points;
+}
+
+// Setters
+
+public void setTimezone(String timezone) {
+this.timezone = timezone;
+}
+
+public void setStudyPreference(String studyPreference) {
+this.studyPreference = studyPreference;
+}
+
+public void setPoints(int points) {
+this.points = points;
+}
+
+// Point methods
+
+public void addPoints(int amount) {
+points += amount;
+}
+
+public void removePoints(int amount) {
+points -= amount;
+
+if (points < 0) {
+points = 0;
+}
+}
+}
+
+ScheduleProgressPanel.java:
+--------------------------
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class ScheduleProgressPanel extends JPanel {
+
+    private ArrayList<Task> taskList;
+    private JPanel taskContainer;
+    private HashMap<Task, Boolean> completedTasks;
+
+    private static final Color BG_COLOR =
+            new Color(253, 249, 246);
+
+    private static final Color TEXT_COLOR =
+            new Color(90, 80, 85);
+
+    private static final Color PINK_COLOR =
+            new Color(243, 198, 198);
+
+    public ScheduleProgressPanel(
+            CardLayout layout,
+            JPanel mainPanel,
+            ArrayList<Task> taskList) {
+
+        this.taskList = taskList;
+        this.completedTasks = new HashMap<>();
+
+        setLayout(new BorderLayout());
+        setBackground(BG_COLOR);
+        setBorder(new EmptyBorder(20,20,20,20));
+
+        // Title
+        JLabel title =
+                new JLabel("Schedule Progress",
+                        SwingConstants.CENTER);
+
+        title.setFont(
+                new Font("Segoe UI",
+                        Font.BOLD,
+                        24));
+
+        title.setForeground(TEXT_COLOR);
+
+        // Subtitle
+        JLabel subtitle =
+                new JLabel(
+                        "Complete tasks to earn 20 points each",
+                        SwingConstants.CENTER);
+
+        subtitle.setForeground(TEXT_COLOR);
+
+        JPanel topPanel =
+                new JPanel(new BorderLayout());
+
+        topPanel.setBackground(BG_COLOR);
+
+        topPanel.add(title, BorderLayout.NORTH);
+        topPanel.add(subtitle, BorderLayout.SOUTH);
+
+        add(topPanel, BorderLayout.NORTH);
+
+        // Task List
+        taskContainer = new JPanel();
+        taskContainer.setBackground(BG_COLOR);
+        taskContainer.setLayout(
+                new BoxLayout(
+                        taskContainer,
+                        BoxLayout.Y_AXIS));
+
+        JScrollPane scrollPane =
+                new JScrollPane(taskContainer);
+
+        scrollPane.setBorder(null);
+
+        add(scrollPane, BorderLayout.CENTER);
+
+        // Bottom Buttons
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.setBackground(BG_COLOR);
+
+        JButton backButton =
+                new JButton("Back To Schedule");
+
+        backButton.setBackground(PINK_COLOR);
+
+        backButton.addActionListener(e ->
+                layout.show(
+                        mainPanel,
+                        "ScheduleDisplayPanel"));
+
+        bottomPanel.add(backButton);
+
+        add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    public void refreshDisplay() {
+
+        taskContainer.removeAll();
+
+        if(taskList.isEmpty()) {
+
+            JLabel emptyLabel =
+                    new JLabel(
+                            "No tasks in your schedule.");
+
+            emptyLabel.setAlignmentX(
+                    Component.CENTER_ALIGNMENT);
+
+            taskContainer.add(emptyLabel);
+        }
+
+        for(Task task : taskList) {
+
+            JPanel card =
+                    new JPanel(new BorderLayout());
+
+            card.setBackground(Color.WHITE);
+
+            card.setBorder(
+                    BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(
+                                    Color.LIGHT_GRAY),
+                            new EmptyBorder(
+                                    12,
+                                    12,
+                                    12,
+                                    12)));
+
+            // Task Info
+            JPanel infoPanel =
+                    new JPanel();
+
+            infoPanel.setBackground(Color.WHITE);
+
+            infoPanel.setLayout(
+                    new BoxLayout(
+                            infoPanel,
+                            BoxLayout.Y_AXIS));
+
+            JLabel taskName =
+                    new JLabel(task.getName());
+
+            taskName.setFont(
+                    new Font("Segoe UI",
+                            Font.BOLD,
+                            15));
+
+            JLabel taskDetails =
+                    new JLabel(
+                            task.getMinutes()
+                            + " mins | Difficulty "
+                            + task.getDifficulty()
+                            + "/5");
+
+            infoPanel.add(taskName);
+            infoPanel.add(taskDetails);
+
+            // Checkbox
+            JCheckBox completeBox =
+                    new JCheckBox("Completed");
+
+            completeBox.setBackground(Color.WHITE);
+
+            completeBox.setSelected(
+                    completedTasks.getOrDefault(
+                            task,
+                            false));
+
+            completeBox.addActionListener(e -> {
+
+                boolean wasCompleted =
+                        completedTasks.getOrDefault(
+                                task,
+                                false);
+
+                boolean nowCompleted =
+                        completeBox.isSelected();
+
+                completedTasks.put(
+                        task,
+                        nowCompleted);
+
+                if(!wasCompleted && nowCompleted) {
+
+                    Main.currentUser.addPoints(20);
+
+                    SaveManager.savePoints(
+                            Main.currentUser.getEmail(),
+                            Main.currentUser.getPoints());
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "+20 Points Earned!");
+                }
+
+                if(wasCompleted && !nowCompleted) {
+
+                    Main.currentUser.removePoints(20);
+
+                    SaveManager.savePoints(
+                            Main.currentUser.getEmail(),
+                            Main.currentUser.getPoints());
+                }
+            });
+
+            card.add(infoPanel, BorderLayout.CENTER);
+            card.add(completeBox, BorderLayout.EAST);
+
+            taskContainer.add(card);
+            taskContainer.add(Box.createVerticalStrut(10));
+        }
+
+        taskContainer.revalidate();
+        taskContainer.repaint();
+    }
+}
+
+guest.txt:
+---------
+20
+
